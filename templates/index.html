@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Formulario de contacto funcional y validado para envíos de email.">
+    <title>Formulario de Contacto</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 2em; }
+        form { max-width: 400px; margin: auto; }
+        label { display: block; margin-top: 1em; }
+        input, textarea { width: 100%; padding: 0.5em; margin-top: 0.2em; }
+        .error { color: red; font-size: 0.9em; }
+        .success { color: green; font-size: 1em; margin-bottom: 1em; }
+        button { margin-top: 1em; padding: 0.7em 1.5em; }
+    </style>
+</head>
+<body>
+    <h1>Contacto</h1>
+    {% if success %}
+        <div class="success">{{ success }}</div>
+    {% endif %}
+    <form id="contactForm" method="POST" action="{{ url_for('send_email') }}" novalidate>
+        <label for="name">Nombre:</label>
+        <input type="text" id="name" name="name" required minlength="2" maxlength="50" pattern="[A-Za-zÁÉÍÓÚáéíóúÑñ\s]+"
+               value="{{ request.form.name or '' }}" />
+        <div class="error">
+            {% if errors and errors.get('name') %}
+                {{ errors['name'] }}
+            {% endif %}
+        </div>
+
+        <label for="email">Correo electrónico:</label>
+        <input type="email" id="email" name="email" required maxlength="100"
+               value="{{ request.form.email or '' }}" />
+        <div class="error">
+            {% if errors and errors.get('email') %}
+                {{ errors['email'] }}
+            {% endif %}
+        </div>
+
+        <label for="message">Mensaje:</label>
+        <textarea id="message" name="message" required minlength="10" maxlength="500">{{ request.form.message or '' }}</textarea>
+        <div class="error">
+            {% if errors and errors.get('message') %}
+                {{ errors['message'] }}
+            {% endif %}
+        </div>
+
+        <button type="submit">Enviar</button>
+    </form>
+    <script>
+        const form = document.getElementById('contactForm');
+        form.addEventListener('submit', function(e) {
+            let valid = true;
+
+            // Nombre
+            const name = form.name.value.trim();
+            const nameError = form.querySelectorAll('.error')[0];
+            if (!name || name.length < 2 || name.length > 50 || !/^[A-Za-zÁÉÍÓÚáéíóúÑñ\s]+$/.test(name)) {
+                nameError.textContent = "Ingrese un nombre válido (solo letras, mínimo 2 caracteres).";
+                valid = false;
+            } else {
+                nameError.textContent = "";
+            }
+
+            // Email
+            const email = form.email.value.trim();
+            const emailError = form.querySelectorAll('.error')[1];
+            if (!email || !/^[\w\.-]+@[\w\.-]+\.\w{2,}$/.test(email)) {
+                emailError.textContent = "Ingrese un correo electrónico válido.";
+                valid = false;
+            } else {
+                emailError.textContent = "";
+            }
+
+            // Mensaje
+            const message = form.message.value.trim();
+            const messageError = form.querySelectorAll('.error')[2];
+            if (!message || message.length < 10 || message.length > 500) {
+                messageError.textContent = "El mensaje debe tener entre 10 y 500 caracteres.";
+                valid = false;
+            } else {
+                messageError.textContent = "";
+            }
+
+            if (!valid) {
+                e.preventDefault();
+            }
+        });
+    </script>
+</body>
+</html>
